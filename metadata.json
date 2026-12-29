@@ -1,0 +1,6 @@
+{
+  "name": "Мурас: Тени Ночи — Бурана",
+  "description": "3D хоррор-игра от первого лица по мифам кыргызского народа. Этап 1: Башня Бурана и Албарсты.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

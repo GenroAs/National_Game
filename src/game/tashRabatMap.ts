@@ -36,7 +36,7 @@ export const TASH_STD_ARCH_HEIGHT = 2.25;
 export const TASH_ROOMS: readonly TashRoomDef[] = [
   // Main Entrance & Central Axis (I - I)
   { id: 'vestibule', number: null, nameRu: 'Вход (главная дверь)', nameKy: 'Кирүү (башкы эшик)', minCol: 16, maxCol: 18, minRow: 31, maxRow: 34, floor: 'stone', ceilingHeight: 3.4 },
-  { id: 'central_corridor', number: null, nameRu: 'Центральный коридор', nameKy: 'Борбордук коридор', minCol: 16, maxCol: 18, minRow: 15, maxRow: 30, floor: 'stone', ceilingHeight: 3.5 },
+  { id: 'central_corridor', number: null, nameRu: 'Центральный коридор', nameKy: 'Борбордук коридор', minCol: 16, maxCol: 18, minRow: 15, maxRow: 30, floor: 'stone', ceilingHeight: 3.4 },
   { id: 'hall_15', number: 15, nameRu: 'Большой купольный зал (очаг)', nameKy: 'Чоң күмбөздүү зал (очок)', minCol: 14, maxCol: 20, minRow: 9, maxRow: 14, floor: 'stone', ceilingHeight: 4.8, dome: true },
   { id: 'north_corridor', number: null, nameRu: 'Северный проход', nameKy: 'Түндүк өтмөк', minCol: 16, maxCol: 18, minRow: 2, maxRow: 8, floor: 'stone', ceilingHeight: 3.2 },
 
@@ -62,8 +62,8 @@ export const TASH_ROOMS: readonly TashRoomDef[] = [
   { id: 'hall_13', number: 13, nameRu: 'Зал 13', nameKy: 'Зал 13', minCol: 9, maxCol: 14, minRow: 16, maxRow: 18, floor: 'earth', ceilingHeight: 3.6, dome: true },
   { id: 'hall_14', number: 14, nameRu: 'Зал 14', nameKy: 'Зал 14', minCol: 20, maxCol: 31, minRow: 16, maxRow: 18, floor: 'gravel', ceilingHeight: 3.6, dome: true },
 
-  // West Cell Complex (1–6) + West corridor
-  { id: 'west_cell_corridor', number: null, nameRu: 'Западный коридор келий', nameKy: 'Батыш келилер коридору', minCol: 4, maxCol: 15, minRow: 24, maxRow: 25, floor: 'gravel', ceilingHeight: 2.7 },
+  // West Cell Complex (1–6) + West corridor (ceiling flush at 3.4m with central corridor!)
+  { id: 'west_cell_corridor', number: null, nameRu: 'Западный коридор келий', nameKy: 'Батыш келилер коридору', minCol: 4, maxCol: 15, minRow: 24, maxRow: 25, floor: 'gravel', ceilingHeight: 3.4 },
   { id: 'cell_4', number: 4, nameRu: 'Келья 4', nameKy: 'Кели 4', minCol: 3, maxCol: 5, minRow: 20, maxRow: 22, floor: 'earth', ceilingHeight: 2.7, dome: true },
   { id: 'cell_5', number: 5, nameRu: 'Келья 5', nameKy: 'Кели 5', minCol: 7, maxCol: 9, minRow: 20, maxRow: 22, floor: 'earth', ceilingHeight: 2.7, dome: true },
   { id: 'cell_6', number: 6, nameRu: 'Келья 6', nameKy: 'Кели 6', minCol: 11, maxCol: 13, minRow: 20, maxRow: 22, floor: 'earth', ceilingHeight: 2.7, dome: true },
@@ -71,8 +71,8 @@ export const TASH_ROOMS: readonly TashRoomDef[] = [
   { id: 'cell_2', number: 2, nameRu: 'Келья 2', nameKy: 'Кели 2', minCol: 7, maxCol: 10, minRow: 27, maxRow: 29, floor: 'earth', ceilingHeight: 2.7, dome: true },
   { id: 'cell_1', number: 1, nameRu: 'Келья 1', nameKy: 'Кели 1', minCol: 12, maxCol: 14, minRow: 27, maxRow: 29, floor: 'earth', ceilingHeight: 2.7, dome: true },
 
-  // East Cell Complex (7–12) + East corridor
-  { id: 'east_cell_corridor', number: null, nameRu: 'Восточный коридор келий', nameKy: 'Чыгыш келилер коридору', minCol: 19, maxCol: 30, minRow: 24, maxRow: 25, floor: 'gravel', ceilingHeight: 2.7 },
+  // East Cell Complex (7–12) + East corridor (ceiling flush at 3.4m with central corridor!)
+  { id: 'east_cell_corridor', number: null, nameRu: 'Восточный коридор келий', nameKy: 'Чыгыш келилер коридору', minCol: 19, maxCol: 30, minRow: 24, maxRow: 25, floor: 'gravel', ceilingHeight: 3.4 },
   { id: 'cell_7', number: 7, nameRu: 'Келья 7', nameKy: 'Кели 7', minCol: 21, maxCol: 23, minRow: 20, maxRow: 22, floor: 'earth', ceilingHeight: 2.7, dome: true },
   { id: 'cell_8', number: 8, nameRu: 'Келья 8', nameKy: 'Кели 8', minCol: 25, maxCol: 27, minRow: 20, maxRow: 22, floor: 'earth', ceilingHeight: 2.7, dome: true },
   { id: 'cell_9', number: 9, nameRu: 'Келья 9', nameKy: 'Кели 9', minCol: 29, maxCol: 31, minRow: 20, maxRow: 22, floor: 'earth', ceilingHeight: 2.7, dome: true },
@@ -83,10 +83,9 @@ export const TASH_ROOMS: readonly TashRoomDef[] = [
 
 // Single-tile doorways carved between rooms matching every opening on the blueprint
 export const TASH_DOORWAYS: readonly TashArchDef[] = [
-  // Grand central corridor <-> Side halls & domed hall
+  // Grand central corridor <-> Side halls (Hall 15 opens directly across cols 16..18)
   { col: 15, row: 17, axis: 'x', low: false }, // central <-> Hall 13
   { col: 19, row: 17, axis: 'x', low: false }, // central <-> Hall 14
-  { col: 17, row: 14, axis: 'z', low: false }, // central -> Grand Hall 15 (already inside)
   // West/East side alcoves <-> Grand Hall 15
   { col: 13, row: 11, axis: 'x', low: false },
   { col: 13, row: 12, axis: 'x', low: false },
@@ -214,6 +213,156 @@ export const TASH_PIT_POS = gridToWorld(9, 3);
 export const TASH_WELL_OUTER_RADIUS = 0.78;
 export const TASH_HEARTH_RADIUS = 0.85;
 export const TASH_PIT_HALF_SIZE = 0.88;
+export const TASH_PIT_FLOOR_Y = -3.55;
+
+// Sleeping pallet beside the hearth in Hall 15 (holds Shard 4; mounted on Jez Tyrmak's belt in Part 3)
+export const TASH_HEARTH_PALLET_POS = {
+  x: TASH_HEARTH_POS.x - 1.55,
+  z: TASH_HEARTH_POS.z - 1.35,
+};
+
+// Safe back-corner pedestal coordinates for all 12 cells (keeps doorways clear)
+export const TASH_CELL_SHARD_SPOTS: ReadonlyArray<{ roomId: string; roomNumber: number; col: number; row: number }> = [
+  { roomId: 'cell_1', roomNumber: 1, col: 13, row: 29 },
+  { roomId: 'cell_2', roomNumber: 2, col: 8, row: 29 },
+  { roomId: 'cell_3', roomNumber: 3, col: 4, row: 29 },
+  { roomId: 'cell_4', roomNumber: 4, col: 4, row: 20 },
+  { roomId: 'cell_5', roomNumber: 5, col: 8, row: 20 },
+  { roomId: 'cell_6', roomNumber: 6, col: 12, row: 20 },
+  { roomId: 'cell_7', roomNumber: 7, col: 22, row: 20 },
+  { roomId: 'cell_8', roomNumber: 8, col: 26, row: 20 },
+  { roomId: 'cell_9', roomNumber: 9, col: 29, row: 21 },
+  { roomId: 'cell_10', roomNumber: 10, col: 30, row: 29 },
+  { roomId: 'cell_11', roomNumber: 11, col: 26, row: 29 },
+  { roomId: 'cell_12', roomNumber: 12, col: 22, row: 29 },
+];
+
+export interface TashDoorJamb {
+  x: number;
+  z: number;
+  halfW: number;
+  halfD: number;
+  height: number;
+  axis: 'x' | 'z';
+}
+
+// Single source of truth for doorway side-jamb visuals AND physics hitboxes.
+// Skips shared interior seams on double-wide archways (e.g. Hall 15 alcoves (13,11)-(13,12)).
+export const TASH_DOORWAY_JAMBS: readonly TashDoorJamb[] = (() => {
+  const list: TashDoorJamb[] = [];
+  const sideOffset = TASH_CELL * 0.43; // 0.5805m from center
+  const halfThick = 0.095; // 0.19m total thickness
+  const halfSpan = TASH_CELL * 0.49;
+  const hasDoorAt = (col: number, row: number, axis: 'x' | 'z') =>
+    TASH_DOORWAYS.some((d) => d.col === col && d.row === row && d.axis === axis);
+
+  for (const door of TASH_DOORWAYS) {
+    const { x, z } = gridToWorld(door.col, door.row);
+    const height = door.low ? TASH_LOW_ARCH_HEIGHT : TASH_STD_ARCH_HEIGHT;
+    if (door.axis === 'x') {
+      // North jamb (-Z) & South jamb (+Z)
+      if (!hasDoorAt(door.col, door.row - 1, 'x')) {
+        list.push({ x, z: z - sideOffset, halfW: halfSpan, halfD: halfThick, height, axis: 'x' });
+      }
+      if (!hasDoorAt(door.col, door.row + 1, 'x')) {
+        list.push({ x, z: z + sideOffset, halfW: halfSpan, halfD: halfThick, height, axis: 'x' });
+      }
+    } else {
+      // West jamb (-X) & East jamb (+X)
+      if (!hasDoorAt(door.col - 1, door.row, 'z')) {
+        list.push({ x: x - sideOffset, z, halfW: halfThick, halfD: halfSpan, height, axis: 'z' });
+      }
+      if (!hasDoorAt(door.col + 1, door.row, 'z')) {
+        list.push({ x: x + sideOffset, z, halfW: halfThick, halfD: halfSpan, height, axis: 'z' });
+      }
+    }
+  }
+  return list;
+})();
+
+export interface TashHidingSpot {
+  id: string;
+  roomId: string;
+  x: number;
+  z: number;
+  /** Outward yaw in Three.js camera convention (0 = faces -Z north, Math.PI = +Z south, -PI/2 = +X east, +PI/2 = -X west) */
+  faceYaw: number;
+  /** Outward forward vector for mesh rotation (0 = +Z, PI = -Z, +PI/2 = +X, -PI/2 = -X) */
+  meshRotY: number;
+  exitX: number;
+  exitZ: number;
+}
+
+function makeHidingSpot(
+  id: string,
+  roomId: string,
+  wallX: number,
+  wallZ: number,
+  dir: 'N' | 'S' | 'E' | 'W'
+): TashHidingSpot {
+  // Outward unit vector pointing from wardrobe back toward room center
+  const outX = dir === 'E' ? 1 : dir === 'W' ? -1 : 0;
+  const outZ = dir === 'S' ? 1 : dir === 'N' ? -1 : 0;
+  // Camera lookAt yaw in this engine: fwd = (-sin(yaw), 0, -cos(yaw))
+  const faceYaw = dir === 'N' ? 0 : dir === 'S' ? Math.PI : dir === 'E' ? -Math.PI / 2 : Math.PI / 2;
+  // Mesh front is +Z: meshRotY turns +Z toward (outX, outZ)
+  const meshRotY = dir === 'S' ? 0 : dir === 'N' ? Math.PI : dir === 'E' ? Math.PI / 2 : -Math.PI / 2;
+  return {
+    id,
+    roomId,
+    x: wallX + outX * 0.34,
+    z: wallZ + outZ * 0.34,
+    faceYaw,
+    meshRotY,
+    exitX: wallX + outX * 1.18,
+    exitZ: wallZ + outZ * 1.18,
+  };
+}
+
+// Hiding wardrobes placed inside cells (1-4, 6-12) AND in high-traffic standing halls/corridors
+// where Jez actively patrols and chases. Zero hiding spots in chase galleries 17 or 24!
+export const TASH_HIDING_SPOTS: readonly TashHidingSpot[] = (() => {
+  const halfCell = TASH_CELL * 0.5;
+  const wallEdge = (col: number, row: number) => gridToWorld(col, row);
+  const c1 = wallEdge(13, 27);
+  const c2 = wallEdge(7, 28);
+  const c3 = wallEdge(3, 28);
+  const c4 = wallEdge(3, 21);
+  const c6 = wallEdge(13, 21);
+  const c7 = wallEdge(21, 21);
+  const c8 = wallEdge(27, 21);
+  const c9 = wallEdge(31, 21);
+  const c10 = wallEdge(31, 28);
+  const c11 = wallEdge(27, 28);
+  const c12 = wallEdge(21, 28);
+  // High-traffic standing hiding wardrobes (corridors & halls 13/14)
+  const cw = wallEdge(16, 20);
+  const ce = wallEdge(18, 28);
+  const h13 = wallEdge(9, 18);
+  const h14 = wallEdge(25, 18);
+  const wc = wallEdge(9, 25);
+  const ec = wallEdge(24, 25);
+  return [
+    makeHidingSpot('hide_cell_1', 'cell_1', c1.x, c1.z - halfCell, 'S'),
+    makeHidingSpot('hide_cell_2', 'cell_2', c2.x - halfCell, c2.z, 'E'),
+    makeHidingSpot('hide_cell_3', 'cell_3', c3.x - halfCell, c3.z, 'E'),
+    makeHidingSpot('hide_cell_4', 'cell_4', c4.x - halfCell, c4.z, 'E'),
+    makeHidingSpot('hide_cell_6', 'cell_6', c6.x + halfCell, c6.z, 'W'),
+    makeHidingSpot('hide_cell_7', 'cell_7', c7.x - halfCell, c7.z, 'E'),
+    makeHidingSpot('hide_cell_8', 'cell_8', c8.x + halfCell, c8.z, 'W'),
+    makeHidingSpot('hide_cell_9', 'cell_9', c9.x + halfCell, c9.z, 'W'),
+    makeHidingSpot('hide_cell_10', 'cell_10', c10.x + halfCell, c10.z, 'W'),
+    makeHidingSpot('hide_cell_11', 'cell_11', c11.x + halfCell, c11.z, 'W'),
+    makeHidingSpot('hide_cell_12', 'cell_12', c12.x - halfCell, c12.z, 'E'),
+    // Strategic standing-zone wardrobes (avoiding sconces, doorways & Hall 14 sleepers)
+    makeHidingSpot('hide_central_west', 'central_corridor', cw.x - halfCell, cw.z, 'E'),
+    makeHidingSpot('hide_central_east', 'central_corridor', ce.x + halfCell, ce.z, 'W'),
+    makeHidingSpot('hide_hall_13', 'hall_13', h13.x, h13.z + halfCell, 'N'),
+    makeHidingSpot('hide_hall_14', 'hall_14', h14.x, h14.z + halfCell, 'N'),
+    makeHidingSpot('hide_west_corr', 'west_cell_corridor', wc.x, wc.z + halfCell, 'N'),
+    makeHidingSpot('hide_east_corr', 'east_cell_corridor', ec.x, ec.z + halfCell, 'N'),
+  ];
+})();
 
 export function getRoomAtWorld(x: number, z: number): TashRoomDef | null {
   const { col, row } = worldToGrid(x, z);
@@ -298,7 +447,8 @@ export function resolveTashRabatMove(
   prevZ: number,
   dx: number,
   dz: number,
-  crouching: boolean
+  crouching: boolean,
+  mainDoorOpen = false
 ): TashMoveResult {
   const totalDist = Math.hypot(dx, dz);
   const maxStep = TASH_CELL * 0.35;
@@ -323,10 +473,13 @@ export function resolveTashRabatMove(
             rr >= 0 && rr < TASH_ROWS && cc >= 0 && cc < TASH_COLS
               ? TASH_GRID[rr][cc]
               : null;
+          // Allow stepping out through the open main entrance portal when all 4 tunduk shards are installed
+          const isOpenExitCell = mainDoorOpen && rr === 35 && cc >= 16 && cc <= 18;
           const treatAsSolid =
-            !cell ||
-            !cell.walkable ||
-            (cell.lowDoorway && !crouching && (cc !== prevCellPos.col || rr !== prevCellPos.row));
+            !isOpenExitCell &&
+            (!cell ||
+              !cell.walkable ||
+              (cell.lowDoorway && !crouching && (cc !== prevCellPos.col || rr !== prevCellPos.row)));
 
           if (!treatAsSolid) continue;
           const center = gridToWorld(cc, rr);
@@ -346,6 +499,41 @@ export function resolveTashRabatMove(
           x = pushed.x;
           z = pushed.z;
         }
+      }
+
+      // Solid hitboxes for doorway stone side jambs matching visuals 1-to-1
+      for (const jamb of TASH_DOORWAY_JAMBS) {
+        if (Math.abs(x - jamb.x) > 1.8 || Math.abs(z - jamb.z) > 1.8) continue;
+        const pushed = pushOutOfBox(
+          x,
+          z,
+          TASH_PLAYER_RADIUS,
+          jamb.x - jamb.halfW,
+          jamb.x + jamb.halfW,
+          jamb.z - jamb.halfD,
+          jamb.z + jamb.halfD
+        );
+        x = pushed.x;
+        z = pushed.z;
+      }
+
+      // Solid hitboxes for carved hiding wardrobes so player doesn't clip through them
+      for (const spot of TASH_HIDING_SPOTS) {
+        if (Math.abs(x - spot.x) > 1.4 || Math.abs(z - spot.z) > 1.4) continue;
+        const rotated = Math.abs(Math.sin(spot.meshRotY)) > 0.5;
+        const hw = rotated ? 0.34 : 0.44;
+        const hd = rotated ? 0.44 : 0.34;
+        const pushed = pushOutOfBox(
+          x,
+          z,
+          TASH_PLAYER_RADIUS,
+          spot.x - hw,
+          spot.x + hw,
+          spot.z - hd,
+          spot.z + hd
+        );
+        x = pushed.x;
+        z = pushed.z;
       }
 
       // Solid rim collisions for central Hearth (15), Well (25), and Pit-Zindan (20) guardrail

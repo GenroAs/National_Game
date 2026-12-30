@@ -1,8 +1,9 @@
 import React from 'react';
 import { GraphicsQuality, Language } from '../game/types';
 import { TundukCrest } from './KyrgyzIcons';
+import { KyrgyzstanMapSelector } from './KyrgyzstanMapSelector';
 
-export type PlayableStage = 'burana' | 'tashrabat';
+export type PlayableStage = 'burana' | 'tashrabat' | 'sulaiman' | 'jailoo';
 
 interface TitleScreenProps {
   stage: PlayableStage;
@@ -11,6 +12,7 @@ interface TitleScreenProps {
   cleared: boolean;
   onSelectStage: (stage: PlayableStage) => void;
   onStart: () => void;
+  onStartStage: (stage: PlayableStage) => void;
   onChangeLanguage: (lang: Language) => void;
   onChangeQuality: (quality: GraphicsQuality) => void;
 }
@@ -22,20 +24,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   cleared,
   onSelectStage,
   onStart,
+  onStartStage,
   onChangeLanguage,
   onChangeQuality,
 }) => {
   const isKy = language === 'ky';
   const isTash = stage === 'tashrabat';
+  const isSun = stage === 'sulaiman';
+  const isJailoo = stage === 'jailoo';
 
   return (
-    <div className="fixed inset-0 z-20 flex flex-col justify-between p-6 md:p-10 pointer-events-none select-none">
-      {/* Left gradient scrim keeping moonlit architecture readable on the right */}
+    <div className="fixed inset-0 z-20 flex flex-col justify-between p-5 md:p-9 pointer-events-none select-none overflow-y-auto">
+      {/* Left gradient scrim keeping moonlit architecture readable behind the map */}
       <div
         className="pointer-events-none fixed inset-0"
         style={{
           background:
-            'linear-gradient(90deg, rgba(4,7,14,0.92) 0%, rgba(4,7,14,0.6) 44%, rgba(4,7,14,0.12) 82%, rgba(4,7,14,0.34) 100%)',
+            'linear-gradient(90deg, rgba(4,7,14,0.92) 0%, rgba(4,7,14,0.72) 48%, rgba(4,7,14,0.34) 84%, rgba(4,7,14,0.44) 100%)',
         }}
       />
 
@@ -44,13 +49,21 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex items-center gap-3 pointer-events-auto">
           <TundukCrest className="w-10 h-10 shrink-0" />
           <div className="text-sm text-[#e8dfcd] font-medium tracking-wide hud-text-shadow">
-            {isTash
+            {isJailoo
               ? isKy
-                ? '2-баскыч · 1-бөлүк: карта жана жарык'
-                : 'Этап 2 · Часть 1: карта и свет'
-              : isKy
-                ? '1-баскыч · 18 кабаттуу мунара'
-                : 'Этап 1 · 18 этажей башни Бурана'}
+                ? '4-баскыч · Түнкү жайлоо (Отту жеткир)'
+                : 'Этап 4 · Ночной джайлоо (Донеси огонь)'
+              : isSun
+                ? isKy
+                  ? '3-баскыч · Сулайман-Тоо үңкүрлөрү (Күн нуру)'
+                  : 'Этап 3 · Пещеры под Сулайман-Тоо (Солнечный луч)'
+                : isTash
+                  ? isKy
+                    ? '2-баскыч · Таш-Рабат жана Жез тырмак'
+                    : 'Этап 2 · Таш-Рабат и Жез тырмак'
+                  : isKy
+                    ? '1-баскыч · 18 кабаттуу мунара'
+                    : 'Этап 1 · 18 этажей башни Бурана'}
           </div>
         </div>
 
@@ -73,128 +86,171 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
       </div>
 
-      {/* Main Title & Start CTA */}
-      <div className="relative z-10 my-auto max-w-lg pointer-events-auto">
-        {/* Stage Switcher */}
-        <div className="mb-4 inline-flex items-center gap-1 p-1 rounded-sm bg-[#0c1016]/88 border border-[#ece4d4]/18">
-          <button
-            type="button"
-            data-stage="burana"
-            onClick={() => onSelectStage('burana')}
-            aria-pressed={!isTash}
-            className={`px-3 py-1.5 text-xs font-medium rounded-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-              !isTash
-                ? 'bg-[#d49b4a] text-[#14100a]'
-                : 'text-[#cfc7b7] hover:text-white'
-            }`}
-          >
-            {isKy ? '1. Бурана' : '1. Башня Бурана'}
-          </button>
-          <button
-            type="button"
-            data-stage="tashrabat"
-            onClick={() => onSelectStage('tashrabat')}
-            aria-pressed={isTash}
-            className={`px-3 py-1.5 text-xs font-medium rounded-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-              isTash
-                ? 'bg-[#d49b4a] text-[#14100a]'
-                : 'text-[#cfc7b7] hover:text-white'
-            }`}
-          >
-            {isKy ? '2. Таш-Рабат' : '2. Таш-Рабат'}
-          </button>
-        </div>
-
-        <h1
-          className="font-display text-5xl md:text-6xl font-semibold text-[#f3ead8] leading-[1.03] tracking-tight hud-text-shadow"
-          style={{ textWrap: 'balance' }}
-        >
-          {isTash
-            ? 'Таш-Рабат'
-            : isKy
-              ? 'Бурана: Түнкү Тепкич'
-              : 'Башня Бурана'}
-        </h1>
-
-        <p className="mt-3 font-display italic text-xl md:text-2xl text-[#d49b4a] hud-text-shadow">
-          {isTash
-            ? isKy
-              ? 'План боюнча байыркы кербен сарай'
-              : 'Древний караван-сарай по плану'
-            : isKy
-              ? 'Кулакчын менен ойноо сунушталат'
-              : 'Лучше играть в наушниках'}
-        </p>
-
-        <p className="mt-3 text-sm md:text-[15px] text-[#d1c8b8] leading-relaxed max-w-md hud-text-shadow">
-          {isTash
-            ? isKy
-              ? 'Байыркы таш кербен сарайын кыдырып чыгыңыз: 25 бөлмө, 15-күмбөздүү зал жана очок, 1–12 келилер, 17/24 галереялар, 25-кудук жана 20-зиндан. Бул бөлүктө — карта, басуу жана жарык.'
-              : 'Исследуйте караван-сарай строго по плану: 25 помещений, купольный зал 15 с очагом, кельи 1–12, галереи 17 и 24, колодец 25 и яма-зиндан 20. Сейчас: только карта, ходьба и свет.'
-            : isKy
-              ? '18 кабаттуу тепкичтен ай жарыгы аркылуу түшүңүз. Албарсты үстү-астына жүрөт — үнүн уксаңыз, дубалдагы щелге жашынып, демди [Пробел] менен кармаңыз.'
-              : 'Спуститесь через 18 этажей под лунным светом из окон. Албарсты бродит вверх и вниз по лестнице — прячьтесь в щелях стены и задерживайте дыхание [Пробел].'}
-        </p>
-
-        <div className="mt-7 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            data-start="true"
-            onClick={onStart}
-            className="kyrgyz-btn-primary px-8 py-3.5 text-sm font-semibold rounded-sm whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {isTash
+      {/* Main Content: Stage Info on Left + Interactive Kyrgyzstan Map on Right */}
+      <div className="relative z-10 my-auto py-4 grid grid-cols-1 lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)] items-center gap-6 lg:gap-8 max-w-7xl w-full">
+        <div className="pointer-events-auto">
+          <div className="text-xs text-[#d49b4a] font-medium tracking-wide mb-2 hud-text-shadow">
+            {isJailoo
               ? isKy
-                ? 'Таш-Рабатка кирүү'
-                : 'Войти в Таш-Рабат'
-              : cleared
+                ? 'Ысык-Көл облусу · бийик тоолуу жайлоо (2 900 м)'
+                : 'Иссык-Кульская область · высокогорный джайлоо (2 900 м н. у. м.)'
+              : isSun
                 ? isKy
-                  ? 'Кайра түшүү'
-                  : 'Спуститься снова'
-                : isKy
-                  ? 'Түшүүнү баштоо'
-                  : 'Начать спуск'}
-          </button>
+                  ? 'Ош облусу · Сулайман-Тоо астындагы үңкүрлөр (1 100 м)'
+                  : 'Ошская область · глубокие пещеры под Сулайман-Тоо (1 100 м н. у. м.)'
+                : isTash
+                  ? isKy
+                    ? 'Нарын облусу · деңиз деңгээлинен 3 530 м'
+                    : 'Нарынская область · 3 530 м н. у. м.'
+                  : isKy
+                    ? 'Чүй облусу · Токмок (деңиз деңг. 900 м)'
+                    : 'Чуйская область · близ Токмока (900 м н. у. м.)'}
+          </div>
+
+          <h1
+            className="font-display text-5xl md:text-6xl font-semibold text-[#f3ead8] leading-[1.03] tracking-tight hud-text-shadow"
+            style={{ textWrap: 'balance' }}
+          >
+            {isJailoo
+              ? isKy
+                ? 'Отту жеткир'
+                : 'Донеси огонь'
+              : isSun
+                ? isKy
+                  ? 'Күн нуру'
+                  : 'Солнечный луч'
+                : isTash
+                  ? 'Таш-Рабат'
+                  : isKy
+                    ? 'Бурана: Түнкү Тепкич'
+                    : 'Башня Бурана'}
+          </h1>
+
+          <p className="mt-3 font-display italic text-xl md:text-2xl text-[#d49b4a] hud-text-shadow">
+            {isJailoo
+              ? isKy
+                ? 'Түнкү туман · Колуңдагы акыркы чок'
+                : 'Туманный луг · Последний уголь в чаше'
+              : isSun
+                ? isKy
+                  ? 'Бирдиктүү үңкүр картасы · Асма кристалл'
+                  : 'Единая карта пещер · Подвесной кристалл'
+                : isTash
+                  ? isKy
+                    ? 'Кулакчын менен ойноо сунушталат'
+                    : 'Четыре части тундука до рассвета'
+                  : isKy
+                    ? 'Кулакчын менен ойноо сунушталат'
+                    : 'Лучше играть в наушниках'}
+          </p>
+
+          <p className="mt-3 text-sm md:text-[15px] text-[#d1c8b8] leading-relaxed max-w-md hud-text-shadow">
+            {isJailoo
+              ? isKy
+                ? 'Чоң эненин боз үйүндө очок өчтү. Түтүн изи жана алыскы иттин үргөнү боюнча чокту өчүрбөй жеткириңиз. Чокту үйлөө үчүн ылдый карап [E] кармап туруңуз.'
+                : 'В бабушкиной юрте погас очаг. Идите по дымку и лаю собаки через туманный ночной джайлоо, не дав углю остыть. Чтобы раздуть его, смотрите вниз на чашу и держите [E].'
+              : isSun
+                ? isKy
+                  ? 'Байланышкан үңкүрлөрдөн 5 коло күзгү аркылуу күн нурун борбордук ороонун үстүндөгү кристаллга жеткириңиз — ал нурду түз ылдый жиберип, Дөөнү ташка айлантат.'
+                  : 'Единый лабиринт пещер под Сулайман-Тоо: проведите луч от трещины в гроте через 5 бронзовых зеркал [E, мышь или A/D] к кристаллу под куполом центральной ямы. Оттуда свет ударит вниз и обратит Дөө в камень.'
+                : isTash
+                  ? isKy
+                    ? 'Кербен сарайда түндүктүн 4 бөлүгүн таап, башкы эшикти ачыңыз. Жез тырмак шабыртты угат — келилердеги шкафтарга жашынып, очок жанында уктаганда курундагы бөлүктү алыңыз.'
+                    : 'Соберите 4 части тундука в древнем караван-сарае: в случайной келье, на дне колодца, в тёмном зиндане и на поясе спящей у очага Жез тырмак. Прячьтесь в шкафах — она слышит шаги.'
+                  : isKy
+                    ? '18 кабаттуу тепкичтен ай жарыгы аркылуу түшүңүз. Албарсты үстү-астына жүрөт — үнүн уксаңыз, дубалдагы щелге жашынып, демди [Пробел] менен кармаңыз.'
+                    : 'Спуститесь через 18 этажей под лунным светом из окон. Албарсты бродит вверх и вниз по лестнице — прячьтесь в щелях стены и задерживайте дыхание [Пробел].'}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              data-start="true"
+              onClick={onStart}
+              className="kyrgyz-btn-primary px-8 py-3.5 text-sm font-semibold rounded-sm whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {isJailoo
+                ? isKy
+                  ? 'Жолго чыгуу'
+                  : 'Выйти на джайлоо'
+                : isSun
+                  ? isKy
+                    ? 'Үңкүргө кирүү'
+                    : 'Войти в пещеру'
+                  : isTash
+                    ? isKy
+                      ? 'Таш-Рабатка кирүү'
+                      : 'Войти в Таш-Рабат'
+                    : cleared
+                      ? isKy
+                        ? 'Кайра түшүү'
+                        : 'Спуститься снова'
+                      : isKy
+                        ? 'Түшүүнү баштоо'
+                        : 'Начать спуск'}
+            </button>
+          </div>
+
+          {/* Graphics Quality */}
+          <div className="mt-5 flex items-center gap-3">
+            <span className="text-xs text-[#b5ae9f] hud-text-shadow">
+              {isKy ? 'Графика' : 'Графика'}
+            </span>
+            <div className="flex items-center gap-1 p-1 rounded-sm bg-[#0c1016]/85 border border-[#ece4d4]/15">
+              {(
+                [
+                  ['low', isKy ? 'Төмөн' : 'Низкая'],
+                  ['medium', isKy ? 'Орто' : 'Средняя'],
+                  ['high', isKy ? 'Жогорку' : 'Высокая'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onChangeQuality(id)}
+                  aria-pressed={quality === id}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    quality === id
+                      ? 'bg-[#d49b4a]/90 text-[#14100a]'
+                      : 'text-[#cfc7b7] hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Graphics Quality */}
-        <div className="mt-6 flex items-center gap-3">
-          <span className="text-xs text-[#b5ae9f] hud-text-shadow">Графика</span>
-          <div className="flex items-center gap-1 p-1 rounded-sm bg-[#0c1016]/85 border border-[#ece4d4]/15">
-            {(
-              [
-                ['low', isKy ? 'Төмөн' : 'Низкая'],
-                ['medium', isKy ? 'Орто' : 'Средняя'],
-                ['high', isKy ? 'Жогорку' : 'Высокая'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onChangeQuality(id)}
-                aria-pressed={quality === id}
-                className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  quality === id
-                    ? 'bg-[#d49b4a]/90 text-[#14100a]'
-                    : 'text-[#cfc7b7] hover:text-white'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        {/* Interactive Kyrgyzstan Republic Map */}
+        <div className="w-full flex lg:justify-end">
+          <KyrgyzstanMapSelector
+            stage={stage}
+            language={language}
+            clearedBurana={cleared}
+            onSelectStage={onSelectStage}
+            onStartStage={onStartStage}
+          />
         </div>
       </div>
 
       {/* Bottom flat control hints */}
       <div className="relative z-10 text-xs text-[#bfb7a8] hud-text-shadow leading-relaxed">
-        {isTash
+        {isJailoo
           ? isKy
-            ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · C / Ctrl эңкейүү · F фонарь · Esc тыным'
-            : 'WASD движение · Мышь обзор · Shift бег · C / Ctrl присед · F фонарик · Esc пауза'
-          : isKy
-            ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · Ctrl отуруу · F фонарь · Пробел дем кармоо · Esc тыным'
-            : 'WASD движение · Мышь обзор · Shift бег · Ctrl присед · F фонарик · Пробел дыхание · Esc пауза'}
+            ? 'WASD басуу · Чычкан кароо · Shift чуркоо (чок тез өчөт) · C акырын · Ылдый + E чокту үйлөө · Esc тыным'
+            : 'WASD движение · Мышь обзор · Shift бег (уголь тускнеет быстрее) · C тихо · Вниз + E раздуть уголь · Esc пауза'
+          : isSun
+            ? isKy
+              ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · C эңкейүү · E күзгү · F шам · Esc тыным'
+              : 'WASD движение · Мышь обзор · Shift бег · C присед · E зеркало · F свеча · Esc пауза'
+            : isTash
+              ? isKy
+                ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · C / Ctrl эңкейүү · E аракет · F фонарь · Esc тыным'
+                : 'WASD движение · Мышь обзор · Shift бег · C / Ctrl присед · E действие · F фонарик · Esc пауза'
+              : isKy
+                ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · Ctrl отуруу · F фонарь · Пробел дем кармоо · Esc тыным'
+                : 'WASD движение · Мышь обзор · Shift бег · Ctrl присед · F фонарик · Пробел дыхание · Esc пауза'}
       </div>
     </div>
   );

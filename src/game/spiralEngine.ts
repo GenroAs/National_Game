@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GameMode, GraphicsQuality, QUALITY_PRESETS } from './types';
+import { safeRequestPointerLock } from './pointerLock';
 import {
   DEFAULT_AMBIENT_LEVEL,
   DEFAULT_EXPOSURE,
@@ -160,6 +161,7 @@ export class SpiralDescentEngine {
   // Input
   private keys = new Set<string>();
   private pointerLocked = false;
+  private lastPointerLockExitMs = 0;
   private draggingLook = false;
   private lastPointerX = 0;
   private lastPointerY = 0;
@@ -566,7 +568,11 @@ export class SpiralDescentEngine {
   };
 
   private onPointerLockChange = (): void => {
+    const wasLocked = this.pointerLocked;
     this.pointerLocked = document.pointerLockElement === this.renderer.domElement;
+    if (wasLocked && !this.pointerLocked) {
+      this.lastPointerLockExitMs = performance.now();
+    }
     this.emitHud();
   };
 
@@ -580,12 +586,8 @@ export class SpiralDescentEngine {
     this.draggingLook = true;
     this.lastPointerX = e.clientX;
     this.lastPointerY = e.clientY;
-    if (!this.pointerLocked && this.renderer.domElement.requestPointerLock) {
-      try {
-        this.renderer.domElement.requestPointerLock();
-      } catch {
-        // Fallback drag look already active
-      }
+    if (!this.pointerLocked) {
+      safeRequestPointerLock(this.renderer.domElement, this.lastPointerLockExitMs);
     }
   };
 

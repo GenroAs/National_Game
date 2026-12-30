@@ -15,6 +15,8 @@ interface MobileTouchControlsProps {
   onBreathChange: (holding: boolean) => void;
   onToggleCrouch: () => void;
   onToggleFlashlight: () => void;
+  onInteractChange?: (held: boolean) => void;
+  highlightInteract?: boolean;
 }
 
 const STICK_MAX_RADIUS = 40;
@@ -31,6 +33,8 @@ export const MobileTouchControls: React.FC<MobileTouchControlsProps> = ({
   onBreathChange,
   onToggleCrouch,
   onToggleFlashlight,
+  onInteractChange,
+  highlightInteract = false,
 }) => {
   const isKy = language === 'ky';
   const [knob, setKnob] = useState({ x: 0, y: 0 });
@@ -155,8 +159,34 @@ export const MobileTouchControls: React.FC<MobileTouchControlsProps> = ({
         style={{ marginBottom: 'env(safe-area-inset-bottom)', marginRight: 'env(safe-area-inset-right)' }}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        {/* Top row: Flashlight & Sprint */}
+        {/* Top row: Optional Interact [E], Flashlight & Sprint */}
         <div className="flex items-center gap-2.5">
+          {onInteractChange && (
+            <button
+              type="button"
+              data-testid="mobile-btn-interact"
+              aria-label={isKy ? 'Аракет' : 'Действие'}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                e.currentTarget.setPointerCapture?.(e.pointerId);
+                onInteractChange(true);
+              }}
+              onPointerUp={(e) => {
+                e.stopPropagation();
+                onInteractChange(false);
+              }}
+              onPointerCancel={() => onInteractChange(false)}
+              onPointerLeave={() => onInteractChange(false)}
+              className={`w-[58px] h-[58px] rounded-full border flex flex-col items-center justify-center text-[10px] font-semibold transition-colors touch-none ${
+                highlightInteract
+                  ? 'bg-[#b37829]/95 border-[#ffe2a3] text-[#151008]'
+                  : 'bg-[#090c12]/82 border-[#d49b4a]/45 text-[#e6cf9d]'
+              }`}
+            >
+              <span className="text-base leading-none font-mono-num">E</span>
+              <span className="mt-0.5 leading-none">{isKy ? 'Алуу' : 'Действ.'}</span>
+            </button>
+          )}
           <button
             type="button"
             data-testid="mobile-btn-flashlight"

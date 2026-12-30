@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { safeRequestPointerLock } from './pointerLock';
 import {
   EndRunSnapshot,
   GameMode,
@@ -136,6 +137,7 @@ export class BuranaEngine {
   // Input
   private keys = new Set<string>();
   private pointerLocked = false;
+  private lastPointerLockExitMs = 0;
   private draggingLook = false;
   private lastPointerX = 0;
   private lastPointerY = 0;
@@ -548,7 +550,11 @@ export class BuranaEngine {
   };
 
   private onPointerLockChange = (): void => {
+    const wasLocked = this.pointerLocked;
     this.pointerLocked = document.pointerLockElement === this.renderer.domElement;
+    if (wasLocked && !this.pointerLocked) {
+      this.lastPointerLockExitMs = performance.now();
+    }
     this.emitHud();
   };
 
@@ -558,12 +564,8 @@ export class BuranaEngine {
     this.draggingLook = true;
     this.lastPointerX = e.clientX;
     this.lastPointerY = e.clientY;
-    if (!this.pointerLocked && this.renderer.domElement.requestPointerLock) {
-      try {
-        this.renderer.domElement.requestPointerLock();
-      } catch {
-        // Fallback drag look already active
-      }
+    if (!this.pointerLocked) {
+      safeRequestPointerLock(this.renderer.domElement, this.lastPointerLockExitMs);
     }
   };
 

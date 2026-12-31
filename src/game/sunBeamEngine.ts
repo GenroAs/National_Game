@@ -251,8 +251,12 @@ export class SunBeamEngine {
     this.renderer.toneMappingExposure = 0.78 + this.exposure * 0.42;
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.setSize(container.clientWidth || 1280, container.clientHeight || 720);
-    container.innerHTML = '';
+    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.domElement.style.display = 'block';
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+    this.renderer.setSize(container.clientWidth || window.innerWidth || 1280, container.clientHeight || window.innerHeight || 720, false);
+    container.replaceChildren();
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
@@ -1144,11 +1148,11 @@ export class SunBeamEngine {
   };
 
   private onResize = (): void => {
-    const w = this.container.clientWidth || 1280;
-    const h = this.container.clientHeight || 720;
+    const w = Math.max(1, this.container.clientWidth || window.innerWidth || 1280);
+    const h = Math.max(1, this.container.clientHeight || window.innerHeight || 720);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
+    this.renderer.setSize(w, h, false);
   };
 
   private onKeyDown = (e: KeyboardEvent): void => {
@@ -1223,6 +1227,7 @@ export class SunBeamEngine {
 
   private bindEvents(): void {
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('orientationchange', this.onResize);
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('mousemove', this.onMouseMove);
@@ -1239,6 +1244,7 @@ export class SunBeamEngine {
     cancelAnimationFrame(this.frameId);
     window.clearTimeout(this.frameId);
     window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('orientationchange', this.onResize);
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
     window.removeEventListener('mousemove', this.onMouseMove);
@@ -1252,5 +1258,8 @@ export class SunBeamEngine {
     this.envRT.dispose();
     this.renderer.dispose();
     this.audio.dispose();
+    if (dom.parentNode === this.container) {
+      this.container.removeChild(dom);
+    }
   }
 }

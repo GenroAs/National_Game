@@ -44,24 +44,69 @@ export const JailooHud: React.FC<JailooHudProps> = ({
         />
       )}
 
-      {/* Top-Left: Clean unboxed stage title & zone readout */}
-      <div className="fixed top-5 left-5 max-w-[calc(100%-120px)]">
-        <div className="font-display text-xl font-semibold text-[#f3ead8] leading-tight hud-text-shadow">
-          {isKy ? 'Отту жеткир' : 'Донеси огонь'}
+      {/* Top-Left: Clean unboxed stage title, zone readout & touch-safe ember bar */}
+      <div
+        className="fixed top-4 left-4 right-[104px] sm:top-5 sm:left-5 flex flex-col items-start gap-1.5"
+        style={{
+          paddingTop: 'env(safe-area-inset-top)',
+          paddingLeft: 'env(safe-area-inset-left)',
+        }}
+      >
+        <div>
+          <div className="font-display text-lg sm:text-xl font-semibold text-[#f3ead8] leading-tight hud-text-shadow">
+            {isKy ? 'Отту жеткир' : 'Донеси огонь'}
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#d6cec0] hud-text-shadow">
+            <span className="text-[#e6a455] font-semibold">
+              {isKy ? hud.zoneNameKy : hud.zoneNameRu}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {isKy ? `Боз үйгө: ${hud.distanceToYurt} м` : `До юрты: ${hud.distanceToYurt} м`}
+            </span>
+          </div>
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#d6cec0] hud-text-shadow">
-          <span className="text-[#e6a455] font-semibold">
-            {isKy ? hud.zoneNameKy : hud.zoneNameRu}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {isKy ? `Боз үйгө: ${hud.distanceToYurt} м` : `До юрты: ${hud.distanceToYurt} м`}
-          </span>
-        </div>
+
+        {touchControlsActive && (
+          <div className="inline-flex items-center gap-2.5 px-2.5 py-1 bg-[#090c12]/80 border border-[#e6a455]/25 rounded-sm text-[11px] text-[#d6cec0]">
+            <span className={lowEmber ? 'text-[#ff8a54] font-medium' : 'text-[#f3c575] font-medium'}>
+              {isKy ? 'Чок' : 'Уголь'}
+            </span>
+            <div className="w-20 h-[3px] bg-[#ece4d4]/18 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-[width] duration-100 ${
+                  lowEmber ? 'bg-[#e8562b]' : hud.blowing ? 'bg-[#ffd982]' : 'bg-[#f09d3e]'
+                }`}
+                style={{ width: `${hud.emberPct}%` }}
+              />
+            </div>
+            <span className="font-mono-num text-[#e6d5b8]">{hud.emberPct}%</span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#f3ead8] font-medium">
+              {hud.sprinting
+                ? isKy
+                  ? 'Чуркоо'
+                  : 'Бег'
+                : hud.crouching
+                  ? isKy
+                    ? 'Акырын'
+                    : 'Тихо'
+                  : isKy
+                    ? 'Басуу'
+                    : 'Шаг'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Top-Right: Mute & Pause */}
-      <div className="fixed top-5 right-5 z-30 flex items-center gap-2 pointer-events-auto">
+      <div
+        className="fixed top-4 right-4 sm:top-5 sm:right-5 z-30 flex items-center gap-2 pointer-events-auto"
+        style={{
+          paddingTop: 'env(safe-area-inset-top)',
+          paddingRight: 'env(safe-area-inset-right)',
+        }}
+      >
         <button
           type="button"
           tabIndex={-1}
@@ -100,8 +145,10 @@ export const JailooHud: React.FC<JailooHudProps> = ({
       {/* Event Notice */}
       {(hud.noticeRu || hud.noticeKy) && (
         <div
-          className={`fixed left-1/2 -translate-x-1/2 text-center hud-text-shadow ${
-            touchControlsActive ? 'top-[76px]' : 'top-20'
+          className={`fixed left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] text-center hud-text-shadow ${
+            touchControlsActive
+              ? 'bottom-[172px] [@media(max-height:460px)]:top-4 [@media(max-height:460px)]:bottom-auto'
+              : 'top-20'
           }`}
         >
           <div className="text-sm font-medium text-[#ffbfa0]">
@@ -112,8 +159,10 @@ export const JailooHud: React.FC<JailooHudProps> = ({
 
       {/* Bottom contextual blow prompt */}
       <div
-        className={`fixed left-1/2 -translate-x-1/2 text-center hud-text-shadow ${
-          touchControlsActive ? 'top-[132px]' : 'bottom-12'
+        className={`fixed left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] text-center hud-text-shadow ${
+          touchControlsActive
+            ? 'bottom-[136px] [@media(max-height:460px)]:bottom-5'
+            : 'bottom-12'
         }`}
       >
         {hud.blowing ? (
@@ -129,9 +178,13 @@ export const JailooHud: React.FC<JailooHudProps> = ({
           </div>
         ) : lowEmber ? (
           <div className="text-xs font-medium text-[#ff9f68]">
-            {isKy
-              ? 'Ылдый карап, [E] басып чокту үйлөңүз'
-              : 'Посмотрите вниз и держите [E], чтобы раздуть уголь'}
+            {touchControlsActive
+              ? isKy
+                ? 'Ылдый карап, «E» баскычын кармап туруңуз'
+                : 'Опустите камеру вниз и держите «E»'
+              : isKy
+                ? 'Ылдый карап, [E] басып чокту үйлөңүз'
+                : 'Посмотрите вниз и держите [E], чтобы раздуть уголь'}
           </div>
         ) : (
           !touchControlsActive &&
@@ -145,41 +198,39 @@ export const JailooHud: React.FC<JailooHudProps> = ({
         )}
       </div>
 
-      {/* Bottom-Left: Minimal ember warmth line + stance */}
-      <div
-        className={`fixed left-5 flex items-center gap-3 text-[11px] text-[#d6cec0] hud-text-shadow ${
-          touchControlsActive ? 'bottom-28' : 'bottom-5'
-        }`}
-      >
-        <div className="flex items-center gap-2">
-          <span className={lowEmber ? 'text-[#ff8a54] font-medium' : 'text-[#f3c575] font-medium'}>
-            {isKy ? 'Чок' : 'Уголь'}
-          </span>
-          <div className="w-24 h-[3px] bg-[#ece4d4]/18 rounded-full overflow-hidden">
-            <div
-              className={`h-full transition-[width] duration-100 ${
-                lowEmber ? 'bg-[#e8562b]' : hud.blowing ? 'bg-[#ffd982]' : 'bg-[#f09d3e]'
-              }`}
-              style={{ width: `${hud.emberPct}%` }}
-            />
+      {/* Desktop Bottom-Left: Minimal ember warmth line + stance */}
+      {!touchControlsActive && (
+        <div className="fixed bottom-5 left-5 flex items-center gap-3 text-[11px] text-[#d6cec0] hud-text-shadow">
+          <div className="flex items-center gap-2">
+            <span className={lowEmber ? 'text-[#ff8a54] font-medium' : 'text-[#f3c575] font-medium'}>
+              {isKy ? 'Чок' : 'Уголь'}
+            </span>
+            <div className="w-24 h-[3px] bg-[#ece4d4]/18 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-[width] duration-100 ${
+                  lowEmber ? 'bg-[#e8562b]' : hud.blowing ? 'bg-[#ffd982]' : 'bg-[#f09d3e]'
+                }`}
+                style={{ width: `${hud.emberPct}%` }}
+              />
+            </div>
+            <span className="font-mono-num text-[#e6d5b8]">{hud.emberPct}%</span>
           </div>
-          <span className="font-mono-num text-[#e6d5b8]">{hud.emberPct}%</span>
-        </div>
-        <span aria-hidden="true">·</span>
-        <span className="text-[#f3ead8] font-medium">
-          {hud.sprinting
-            ? isKy
-              ? 'Чуркоо'
-              : 'Бег'
-            : hud.crouching
+          <span aria-hidden="true">·</span>
+          <span className="text-[#f3ead8] font-medium">
+            {hud.sprinting
               ? isKy
-                ? 'Акырын'
-                : 'Тихо'
-              : isKy
-                ? 'Басуу'
-                : 'Шаг'}
-        </span>
-      </div>
+                ? 'Чуркоо'
+                : 'Бег'
+              : hud.crouching
+                ? isKy
+                  ? 'Акырын'
+                  : 'Тихо'
+                : isKy
+                  ? 'Басуу'
+                  : 'Шаг'}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

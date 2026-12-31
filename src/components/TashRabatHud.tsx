@@ -157,17 +157,25 @@ export const TashRabatHud: React.FC<TashRabatHudProps> = ({
         </div>
       )}
 
-      {/* Top-Left: Room name + compact 4-segment Tunduk emblem */}
-      <div className="fixed top-5 left-5 max-w-[calc(100%-120px)]">
-        <div className="font-display text-xl font-semibold text-[#f3ead8] leading-tight hud-text-shadow">
-          Таш-Рабат
-        </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#d6cec0] hud-text-shadow">
-          {numberLabel && <span className="text-[#d49b4a] font-semibold">{numberLabel}</span>}
-          {numberLabel && <span aria-hidden="true">·</span>}
-          <span>{roomTitle}</span>
-          <span aria-hidden="true">·</span>
-          <span className="text-[#9cb1cc]">{floorLabel}</span>
+      {/* Top-Left: Room name + compact 4-segment Tunduk emblem + touch-safe status stack */}
+      <div
+        className="fixed top-4 left-4 right-[104px] sm:top-5 sm:left-5 flex flex-col items-start gap-1.5"
+        style={{
+          paddingTop: 'env(safe-area-inset-top)',
+          paddingLeft: 'env(safe-area-inset-left)',
+        }}
+      >
+        <div>
+          <div className="font-display text-lg sm:text-xl font-semibold text-[#f3ead8] leading-tight hud-text-shadow">
+            Таш-Рабат
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#d6cec0] hud-text-shadow">
+            {numberLabel && <span className="text-[#d49b4a] font-semibold">{numberLabel}</span>}
+            {numberLabel && <span aria-hidden="true">·</span>}
+            <span>{roomTitle}</span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#9cb1cc]">{floorLabel}</span>
+          </div>
         </div>
         <TundukBadge
           shards={hud.shards}
@@ -177,7 +185,7 @@ export const TashRabatHud: React.FC<TashRabatHudProps> = ({
           isKy={isKy}
         />
         {hud.jezState === 'sleep' && (
-          <div className="mt-1.5 text-[11px] font-medium text-[#e8be74] hud-text-shadow">
+          <div className="text-[11px] font-medium text-[#e8be74] hud-text-shadow">
             {hud.shards.hearth === 'world'
               ? isKy
                 ? 'Жез тырмак очок жанында уктап жатат'
@@ -187,19 +195,57 @@ export const TashRabatHud: React.FC<TashRabatHudProps> = ({
                 : 'Жез тырмак спит'}
           </div>
         )}
+        {touchControlsActive && (
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#090c12]/84 border border-[#d49b4a]/22 rounded-sm">
+            <FlashlightIcon on={hud.flashlightOn} className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-1.5 text-[10.5px] text-[#d6cec0]">
+              <span className={hud.flashlightOn ? 'text-[#f3d58e] font-medium' : 'text-[#9aa0ab]'}>
+                {hud.flashlightOn
+                  ? isKy
+                    ? 'Фонарь күйүк'
+                    : 'Фонарик вкл'
+                  : isKy
+                    ? 'Фонарь өчүк'
+                    : 'Фонарик выкл'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[#f3ead8] font-medium">
+                {hud.crouching
+                  ? isKy
+                    ? 'Эңкейип'
+                    : 'Присев'
+                  : isKy
+                    ? 'Туруп'
+                    : 'Стоя'}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Top-Center: Transient pickup / insert notification */}
       {toast && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 max-w-[min(420px,calc(100%-220px))] text-center z-20">
-          <div className="inline-block px-4 py-2 bg-[#14100a]/92 border border-[#d49b4a]/65 text-xs font-medium text-[#f7e2b5] rounded-sm">
+        <div
+          className={`fixed left-1/2 -translate-x-1/2 text-center z-20 ${
+            touchControlsActive
+              ? 'bottom-[180px] [@media(max-height:460px)]:top-4 [@media(max-height:460px)]:bottom-auto max-w-[calc(100%-32px)]'
+              : 'top-5 max-w-[min(420px,calc(100%-220px))]'
+          }`}
+        >
+          <div className="inline-block px-3.5 py-1.5 bg-[#14100a]/92 border border-[#d49b4a]/65 text-xs font-medium text-[#f7e2b5] rounded-sm">
             {toast}
           </div>
         </div>
       )}
 
       {/* Top-Right: Mute & Pause */}
-      <div className="fixed top-5 right-5 z-30 flex items-center gap-2 pointer-events-auto">
+      <div
+        className="fixed top-4 right-4 sm:top-5 sm:right-5 z-30 flex items-center gap-2 pointer-events-auto"
+        style={{
+          paddingTop: 'env(safe-area-inset-top)',
+          paddingRight: 'env(safe-area-inset-right)',
+        }}
+      >
         <button
           type="button"
           tabIndex={-1}
@@ -257,7 +303,9 @@ export const TashRabatHud: React.FC<TashRabatHudProps> = ({
         return (
           <div
             className={`fixed left-1/2 -translate-x-1/2 max-w-[min(360px,calc(100%-32px))] text-center ${
-              touchControlsActive ? 'top-[76px]' : 'bottom-12'
+              touchControlsActive
+                ? 'bottom-[138px] [@media(max-height:460px)]:bottom-6'
+                : 'bottom-12'
             }`}
           >
             {prompt.holdRequired ? (
@@ -323,40 +371,40 @@ export const TashRabatHud: React.FC<TashRabatHudProps> = ({
         );
       })()}
 
-      {/* Compact Flashlight & Stance indicator */}
-      <div
-        className={`fixed left-5 flex items-center gap-3 px-3 py-2 bg-[#090c12]/84 border border-[#d49b4a]/22 rounded-sm ${
-          touchControlsActive ? 'top-[132px]' : 'bottom-5'
-        }`}
-      >
-        <FlashlightIcon on={hud.flashlightOn} className="w-5 h-5 shrink-0" />
-        <div className="flex items-center gap-2 text-[11px] text-[#d6cec0]">
-          <span className={hud.flashlightOn ? 'text-[#f3d58e] font-medium' : 'text-[#9aa0ab]'}>
-            {hud.flashlightOn
-              ? isKy
-                ? 'Фонарь күйүк [F]'
-                : 'Фонарик вкл [F]'
-              : isKy
-                ? 'Фонарь өчүк [F]'
-                : 'Фонарик выкл [F]'}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span className="text-[#f3ead8] font-medium">
-            {hud.crouching
-              ? isKy
-                ? 'Эңкейип'
-                : 'Присев'
-              : isKy
-                ? 'Туруп'
-                : 'Стоя'}
-          </span>
+      {/* Desktop Bottom-Left: Compact Flashlight & Stance indicator */}
+      {!touchControlsActive && (
+        <div className="fixed bottom-5 left-5 flex items-center gap-3 px-3 py-2 bg-[#090c12]/84 border border-[#d49b4a]/22 rounded-sm">
+          <FlashlightIcon on={hud.flashlightOn} className="w-5 h-5 shrink-0" />
+          <div className="flex items-center gap-2 text-[11px] text-[#d6cec0]">
+            <span className={hud.flashlightOn ? 'text-[#f3d58e] font-medium' : 'text-[#9aa0ab]'}>
+              {hud.flashlightOn
+                ? isKy
+                  ? 'Фонарь күйүк [F]'
+                  : 'Фонарик вкл [F]'
+                : isKy
+                  ? 'Фонарь өчүк [F]'
+                  : 'Фонарик выкл [F]'}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#f3ead8] font-medium">
+              {hud.crouching
+                ? isKy
+                  ? 'Эңкейип'
+                  : 'Присев'
+                : isKy
+                  ? 'Туруп'
+                  : 'Стоя'}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Bottom-Center: Low doorway crouch cue or subtle look hint */}
       <div
         className={`fixed left-1/2 -translate-x-1/2 max-w-md text-center ${
-          touchControlsActive ? 'top-[180px] w-[calc(100%-32px)]' : 'bottom-5 w-[calc(100%-340px)]'
+          touchControlsActive
+            ? 'bottom-[178px] [@media(max-height:460px)]:bottom-14 w-[calc(100%-32px)]'
+            : 'bottom-5 w-[calc(100%-340px)]'
         }`}
       >
         {hud.blockedByLowDoor ? (

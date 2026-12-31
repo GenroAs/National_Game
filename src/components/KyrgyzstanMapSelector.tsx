@@ -159,14 +159,14 @@ export const KyrgyzstanMapSelector: React.FC<KyrgyzstanMapSelectorProps> = ({
   const songLabelPos = projectKg(74.88, 41.83);
 
   return (
-    <div className="kyrgyz-panel relative w-full max-w-[740px] rounded-sm p-4 md:p-5 pointer-events-auto">
+    <div className="kyrgyz-panel relative w-full max-w-[740px] rounded-sm p-3 sm:p-4 md:p-4 lg:p-5 [@media(max-height:500px)]:p-2.5 pointer-events-auto">
       {/* Clean unboxed atlas header */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-1.5 mb-2 [@media(max-height:500px)]:mb-1.5">
         <div>
-          <div className="font-display text-lg md:text-xl font-semibold text-[#f3ead8] leading-tight">
+          <div className="font-display text-base sm:text-lg lg:text-xl [@media(max-height:500px)]:text-base font-semibold text-[#f3ead8] leading-tight">
             {isKy ? 'Кыргыз Республикасынын картасы' : 'Карта Кыргызской Республики'}
           </div>
-          <div className="text-[11px] text-[#b8af9e] mt-0.5">
+          <div className="text-[10px] sm:text-[11px] [@media(max-height:460px)]:hidden text-[#b8af9e] mt-0.5">
             {isKy
               ? '7 облус · жол A365 (~435 км) · белгини басып тандаңыз, кайра басып кириңиз'
               : '7 областей · трасса A365 (~435 км) · клик выбирает, повторный — вход'}
@@ -619,24 +619,24 @@ export const KyrgyzstanMapSelector: React.FC<KyrgyzstanMapSelectorProps> = ({
                 </span>
               </span>
 
-              {/* Clean callout avoiding overlap with Issyk-Kul, Bishkek & A365 */}
+              {/* Clean callout shown on sm+ maps (hidden on narrow portrait where pins stay unobstructed + stage cards appear below) */}
               <span
-                className={`absolute whitespace-nowrap px-2.5 py-1 rounded-[2px] border text-left transition-all duration-150 pointer-events-none ${
+                className={`hidden sm:block absolute whitespace-nowrap px-1.5 py-0.5 lg:px-2.5 lg:py-1 rounded-[2px] border text-left transition-all duration-150 pointer-events-none ${
                   node.calloutPos === 'above'
-                    ? 'bottom-[calc(50%+15px)] left-1/2 -translate-x-1/2'
+                    ? 'bottom-[calc(50%+11px)] lg:bottom-[calc(50%+15px)] left-1/2 -translate-x-1/2'
                     : node.calloutPos === 'below'
-                      ? 'top-[calc(50%+16px)] left-1/2 -translate-x-1/2'
-                      : 'left-[calc(50%+18px)] top-1/2 -translate-y-1/2'
+                      ? 'top-[calc(50%+11px)] lg:top-[calc(50%+16px)] left-1/2 -translate-x-1/2'
+                      : 'left-[calc(50%+13px)] lg:left-[calc(50%+18px)] top-1/2 -translate-y-1/2'
                 } ${
                   isSelected
                     ? 'bg-[#1b140b]/96 border-[#e8b058]/90 text-[#fff0cf] shadow-[0_4px_16px_rgba(0,0,0,0.72)]'
                     : 'bg-[#0e131c]/92 border-[#ece4d4]/24 text-[#ded5c5] group-hover:border-[#d49b4a]/72 group-hover:text-white'
                 }`}
               >
-                <span className="block font-display text-[13.5px] font-semibold leading-none">
+                <span className="block font-display text-[11px] lg:text-[13.5px] font-semibold leading-none">
                   {isKy ? node.titleKy : node.titleRu}
                 </span>
-                <span className="block text-[9.5px] text-[#c8beab] mt-0.5 leading-none">
+                <span className="hidden lg:block text-[9.5px] text-[#c8beab] mt-0.5 leading-none">
                   {isKy ? node.elevShortKy : node.elevShortRu}
                   {showCleared ? (isKy ? ' · Өтүлдү' : ' · Пройдено') : ''}
                 </span>
@@ -646,9 +646,53 @@ export const KyrgyzstanMapSelector: React.FC<KyrgyzstanMapSelectorProps> = ({
         })}
       </div>
 
+      {/* Narrow portrait mobile stage switcher grid (prevents tiny overlapping map labels) */}
+      <div className="grid grid-cols-2 gap-1.5 mt-2.5 sm:hidden">
+        {STAGE_NODES.map((node) => {
+          const isSelected = stage === node.id;
+          return (
+            <button
+              key={`mob-${node.id}`}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => {
+                if (isSelected) {
+                  onStartStage(node.id);
+                } else {
+                  onSelectStage(node.id);
+                }
+              }}
+              className={`flex items-center gap-2 px-2.5 py-2 rounded-sm border text-left cursor-pointer transition-colors ${
+                isSelected
+                  ? 'bg-[#2a1f0f]/95 border-[#e8b058] text-[#fff0cf]'
+                  : 'bg-[#0e131c]/90 border-[#ece4d4]/18 text-[#d4cbb9]'
+              }`}
+            >
+              <span
+                className={`w-5 h-5 rounded-full flex items-center justify-center text-[9.5px] font-mono-num font-bold shrink-0 ${
+                  isSelected
+                    ? 'bg-[#d49b4a] text-[#14100a]'
+                    : 'bg-[#1a1f28] text-[#f3ead8] border border-[#d49b4a]/70'
+                }`}
+              >
+                {node.num}
+              </span>
+              <span className="min-w-0 leading-tight">
+                <span className="block font-display text-[13px] font-semibold truncate">
+                  {isKy ? node.titleKy : node.titleRu}
+                </span>
+                <span className="block text-[9.5px] text-[#b9ae9a] truncate">
+                  {isKy ? node.elevShortKy : node.elevShortRu}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Selected route summary footer (clean unboxed metadata) */}
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#c7beae]">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+      <div className="mt-2 [@media(max-height:500px)]:mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10.5px] sm:text-[11px] text-[#c7beae]">
+        <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5">
           <span className="font-semibold text-[#f3ead8]">
             {isKy ? activeNode.titleKy : activeNode.titleRu}
           </span>

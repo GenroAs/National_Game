@@ -254,6 +254,7 @@ export default function App() {
     }
 
     setMode('title');
+    container.replaceChildren();
 
     if (activeStage === 'jailoo') {
       const engine = new JailooEngine(
@@ -276,12 +277,13 @@ export default function App() {
         engine.startNewRun(false);
       } else if (pendingStartStageRef.current === 'jailoo') {
         pendingStartStageRef.current = null;
-        engine.startNewRun(true);
+        engine.startNewRun(!initialTouch);
       }
 
       return () => {
         engine.dispose();
         jailooRef.current = null;
+        container.replaceChildren();
       };
     }
 
@@ -306,12 +308,13 @@ export default function App() {
         engine.startNewRun(false);
       } else if (pendingStartStageRef.current === 'sulaiman') {
         pendingStartStageRef.current = null;
-        engine.startNewRun(true);
+        engine.startNewRun(!initialTouch);
       }
 
       return () => {
         engine.dispose();
         sunRef.current = null;
+        container.replaceChildren();
       };
     }
 
@@ -336,12 +339,13 @@ export default function App() {
         engine.startNewRun(false, params.get('spawnRoom'));
       } else if (pendingStartStageRef.current === 'tashrabat') {
         pendingStartStageRef.current = null;
-        engine.startNewRun(true);
+        engine.startNewRun(!initialTouch);
       }
 
       return () => {
         engine.dispose();
         tashRef.current = null;
+        container.replaceChildren();
       };
     }
 
@@ -390,29 +394,32 @@ export default function App() {
       }
     } else if (pendingStartStageRef.current === 'burana') {
       pendingStartStageRef.current = null;
-      engine.startNewRun(true);
+      engine.startNewRun(!initialTouch);
     }
 
     return () => {
       engine.dispose();
       spiralRef.current = null;
+      container.replaceChildren();
     };
   }, [activeStage]);
 
   const handleSelectStage = (nextStage: PlayableStage) => {
+    pendingStartStageRef.current = null;
     if (nextStage === activeStage) return;
     setActiveStage(nextStage);
   };
 
   const handleStart = () => {
+    const requestLock = !touchControlsActive;
     if (activeStage === 'jailoo') {
-      jailooRef.current?.startNewRun(true);
+      jailooRef.current?.startNewRun(requestLock);
     } else if (activeStage === 'sulaiman') {
-      sunRef.current?.startNewRun(true);
+      sunRef.current?.startNewRun(requestLock);
     } else if (activeStage === 'tashrabat') {
-      tashRef.current?.startNewRun(true);
+      tashRef.current?.startNewRun(requestLock);
     } else {
-      spiralRef.current?.startNewRun(true);
+      spiralRef.current?.startNewRun(requestLock);
     }
   };
 
@@ -529,6 +536,10 @@ export default function App() {
     if (held) sunRef.current?.toggleInteract();
   }, []);
 
+  const handleTouchThrowRock = useCallback(() => {
+    sunRef.current?.throwRock();
+  }, []);
+
   const isKy = language === 'ky';
   const isTash = activeStage === 'tashrabat';
   const isSun = activeStage === 'sulaiman';
@@ -536,7 +547,7 @@ export default function App() {
 
   return (
     <main className="relative w-full h-full overflow-hidden bg-[#060c18]">
-      <div ref={mountRef} className="fixed inset-0 w-full h-full" />
+      <div ref={mountRef} className="fixed inset-0 w-full h-full overflow-hidden" />
 
       {mode === 'title' && (
         <TitleScreen
@@ -544,6 +555,7 @@ export default function App() {
           language={language}
           quality={quality}
           cleared={cleared}
+          touchControlsActive={touchControlsActive}
           onSelectStage={handleSelectStage}
           onStart={handleStart}
           onStartStage={handleStartStage}
@@ -612,6 +624,8 @@ export default function App() {
                         : spiralHud.flashlightOn
                 }
                 inLowNiche={isJailoo || isSun ? false : isTash ? tashHud.underLowDoor : spiralHud.inLowNiche}
+                showFlashlight={!isJailoo}
+                showBreath={!isJailoo && !isSun && !isTash}
                 onMoveChange={handleTouchMove}
                 onLookDelta={handleTouchLook}
                 onSprintChange={handleTouchSprint}
@@ -619,6 +633,8 @@ export default function App() {
                 onToggleCrouch={handleTouchCrouch}
                 onToggleFlashlight={handleTouchFlashlight}
                 onInteractChange={isJailoo || isSun || isTash ? handleTouchInteract : undefined}
+                onThrowRock={isSun ? handleTouchThrowRock : undefined}
+                rocksLeft={isSun ? sunHud.rocksLeft : undefined}
                 highlightInteract={
                   isJailoo
                     ? jailooHud.lookingDown
@@ -651,8 +667,8 @@ export default function App() {
       )}
 
       {isJailoo && mode === 'victory' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#080a10]/84 p-4">
-          <div className="relative w-full max-w-md p-7 kyrgyz-panel rounded-sm text-center border-[#e6a455]/60">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#080a10]/84 p-3 sm:p-4">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 kyrgyz-panel rounded-sm text-center border-[#e6a455]/60">
             <CornerFiligree className="absolute top-2 left-2 w-6 h-6 pointer-events-none" />
             <CornerFiligree className="absolute top-2 right-2 w-6 h-6 -scale-x-100 pointer-events-none" />
             <CornerFiligree className="absolute bottom-2 left-2 w-6 h-6 -scale-y-100 pointer-events-none" />
@@ -704,8 +720,8 @@ export default function App() {
       )}
 
       {!isJailoo && !isSun && !isTash && mode === 'gameover' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c0202]/88 p-4">
-          <div className="relative w-full max-w-md p-7 kyrgyz-panel rounded-sm text-center border-[#d94d3b]/45">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c0202]/88 p-3 sm:p-4">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 kyrgyz-panel rounded-sm text-center border-[#d94d3b]/45">
             <CornerFiligree className="absolute top-2 left-2 w-6 h-6 pointer-events-none" />
             <CornerFiligree className="absolute top-2 right-2 w-6 h-6 -scale-x-100 pointer-events-none" />
             <CornerFiligree className="absolute bottom-2 left-2 w-6 h-6 -scale-y-100 pointer-events-none" />
@@ -763,8 +779,8 @@ export default function App() {
       )}
 
       {isSun && mode === 'victory' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0f0b06]/84 p-4">
-          <div className="relative w-full max-w-md p-7 kyrgyz-panel rounded-sm text-center border-[#f0be67]/60">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0f0b06]/84 p-3 sm:p-4">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 kyrgyz-panel rounded-sm text-center border-[#f0be67]/60">
             <CornerFiligree className="absolute top-2 left-2 w-6 h-6 pointer-events-none" />
             <CornerFiligree className="absolute top-2 right-2 w-6 h-6 -scale-x-100 pointer-events-none" />
             <CornerFiligree className="absolute bottom-2 left-2 w-6 h-6 -scale-y-100 pointer-events-none" />
@@ -816,8 +832,8 @@ export default function App() {
       )}
 
       {isSun && mode === 'gameover' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0d0202]/88 p-4">
-          <div className="relative w-full max-w-md p-7 kyrgyz-panel rounded-sm text-center border-[#d94d3b]/50">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0d0202]/88 p-3 sm:p-4">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 kyrgyz-panel rounded-sm text-center border-[#d94d3b]/50">
             <CornerFiligree className="absolute top-2 left-2 w-6 h-6 pointer-events-none" />
             <CornerFiligree className="absolute top-2 right-2 w-6 h-6 -scale-x-100 pointer-events-none" />
             <CornerFiligree className="absolute bottom-2 left-2 w-6 h-6 -scale-y-100 pointer-events-none" />
@@ -869,8 +885,8 @@ export default function App() {
       )}
 
       {!isJailoo && !isSun && !isTash && mode === 'victory' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#04070e]/84 p-4">
-          <div className="relative w-full max-w-md p-7 kyrgyz-panel rounded-sm text-center">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#04070e]/84 p-3 sm:p-4">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 kyrgyz-panel rounded-sm text-center">
             <CornerFiligree className="absolute top-2 left-2 w-6 h-6 pointer-events-none" />
             <CornerFiligree className="absolute top-2 right-2 w-6 h-6 -scale-x-100 pointer-events-none" />
             <CornerFiligree className="absolute bottom-2 left-2 w-6 h-6 -scale-y-100 pointer-events-none" />
@@ -927,8 +943,8 @@ export default function App() {
         </div>
       )}
       {isTash && mode === 'victory' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0f0b06]/82 p-4">
-          <div className="relative w-full max-w-md p-7 kyrgyz-panel rounded-sm text-center border-[#f0be67]/60">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0f0b06]/82 p-3 sm:p-4">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 kyrgyz-panel rounded-sm text-center border-[#f0be67]/60">
             <CornerFiligree className="absolute top-2 left-2 w-6 h-6 pointer-events-none" />
             <CornerFiligree className="absolute top-2 right-2 w-6 h-6 -scale-x-100 pointer-events-none" />
             <CornerFiligree className="absolute bottom-2 left-2 w-6 h-6 -scale-y-100 pointer-events-none" />
@@ -979,8 +995,8 @@ export default function App() {
         </div>
       )}
       {isTash && mode === 'gameover' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0d0202]/88 p-4">
-          <div className="relative w-full max-w-md p-7 kyrgyz-panel rounded-sm text-center border-[#d94d3b]/50">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0d0202]/88 p-3 sm:p-4">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 kyrgyz-panel rounded-sm text-center border-[#d94d3b]/50">
             <CornerFiligree className="absolute top-2 left-2 w-6 h-6 pointer-events-none" />
             <CornerFiligree className="absolute top-2 right-2 w-6 h-6 -scale-x-100 pointer-events-none" />
             <CornerFiligree className="absolute bottom-2 left-2 w-6 h-6 -scale-y-100 pointer-events-none" />

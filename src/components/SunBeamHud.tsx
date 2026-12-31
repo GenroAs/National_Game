@@ -44,11 +44,17 @@ export const SunBeamHud: React.FC<SunBeamHudProps> = ({
       />
 
       {/* Top-Left: Stage title & clean unboxed readout */}
-      <div className="fixed top-5 left-5 max-w-[calc(100%-120px)]">
-        <div className="font-display text-xl font-semibold text-[#f3ead8] leading-tight hud-text-shadow">
+      <div
+        className="fixed top-4 left-4 right-[104px] sm:top-5 sm:left-5 flex flex-col items-start gap-1"
+        style={{
+          paddingTop: 'env(safe-area-inset-top)',
+          paddingLeft: 'env(safe-area-inset-left)',
+        }}
+      >
+        <div className="font-display text-lg sm:text-xl font-semibold text-[#f3ead8] leading-tight hud-text-shadow">
           {isKy ? 'Күн нуру' : 'Солнечный луч'}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#d6cec0] hud-text-shadow">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#d6cec0] hud-text-shadow">
           <span className="text-[#d49b4a] font-semibold">
             {isKy ? hud.hallNameKy : hud.hallNameRu}
           </span>
@@ -75,10 +81,37 @@ export const SunBeamHud: React.FC<SunBeamHudProps> = ({
             </>
           )}
         </div>
+        {touchControlsActive && (
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#d6cec0] hud-text-shadow">
+            <span className={hud.candleOn ? 'text-[#f3c575] font-medium' : 'text-[#888f9a]'}>
+              {hud.candleOn
+                ? isKy
+                  ? 'Шам күйүк'
+                  : 'Свеча'
+                : isKy
+                  ? 'Шам өчүк'
+                  : 'Темнота'}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#e3d7c3] font-medium">
+              {isKy ? `Таш: ${hud.rocksLeft}` : `Камни: ${hud.rocksLeft}`}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#f3ead8] font-medium">
+              {hud.crouching ? (isKy ? 'Эңкейип' : 'Присев') : isKy ? 'Туруп' : 'Стоя'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Top-Right: Mute & Pause */}
-      <div className="fixed top-5 right-5 z-30 flex items-center gap-2 pointer-events-auto">
+      <div
+        className="fixed top-4 right-4 sm:top-5 sm:right-5 z-30 flex items-center gap-2 pointer-events-auto"
+        style={{
+          paddingTop: 'env(safe-area-inset-top)',
+          paddingRight: 'env(safe-area-inset-right)',
+        }}
+      >
         <button
           type="button"
           tabIndex={-1}
@@ -119,8 +152,10 @@ export const SunBeamHud: React.FC<SunBeamHudProps> = ({
       {/* Crisp event notice (candle snuffed, mirror knocked, no rocks) */}
       {(hud.noticeRu || hud.noticeKy) && (
         <div
-          className={`fixed left-1/2 -translate-x-1/2 text-center hud-text-shadow ${
-            touchControlsActive ? 'top-[76px]' : 'top-20'
+          className={`fixed left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] text-center hud-text-shadow ${
+            touchControlsActive
+              ? 'bottom-[178px] [@media(max-height:460px)]:top-4 [@media(max-height:460px)]:bottom-auto'
+              : 'top-20'
           }`}
         >
           <div className="text-sm font-medium text-[#ffbfa0]">
@@ -133,7 +168,9 @@ export const SunBeamHud: React.FC<SunBeamHudProps> = ({
       {!hud.dooPetrified && (showPetrify || hud.sealCharge > 0.05) && (
         <div
           className={`fixed left-1/2 -translate-x-1/2 flex items-center gap-2.5 ${
-            touchControlsActive ? 'top-[108px]' : 'bottom-20'
+            touchControlsActive
+              ? 'bottom-[172px] [@media(max-height:460px)]:top-12 [@media(max-height:460px)]:bottom-auto'
+              : 'bottom-20'
           }`}
         >
           <svg width="40" height="40" viewBox="0 0 40 40" className="-rotate-90" aria-hidden="true">
@@ -178,8 +215,10 @@ export const SunBeamHud: React.FC<SunBeamHudProps> = ({
 
       {/* Bottom-edge Interaction Hint */}
       <div
-        className={`fixed left-1/2 -translate-x-1/2 text-center ${
-          touchControlsActive ? 'top-[152px]' : 'bottom-12'
+        className={`fixed left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] text-center ${
+          touchControlsActive
+            ? 'bottom-[138px] [@media(max-height:460px)]:bottom-5'
+            : 'bottom-12'
         }`}
       >
         {hud.turningMirrorLabelRu ? (
@@ -189,9 +228,13 @@ export const SunBeamHud: React.FC<SunBeamHudProps> = ({
                 E
               </span>
               <span>
-                {isKy
-                  ? `${hud.turningMirrorLabelKy} · Чычкан же A/D — акырын буруу`
-                  : `${hud.turningMirrorLabelRu} · Мышь или A/D — медленный поворот`}
+                {touchControlsActive
+                  ? isKy
+                    ? `${hud.turningMirrorLabelKy} · Джойстик менен буруңуз`
+                    : `${hud.turningMirrorLabelRu} · Влево/вправо джойстиком`
+                  : isKy
+                    ? `${hud.turningMirrorLabelKy} · Чычкан же A/D — акырын буруу`
+                    : `${hud.turningMirrorLabelRu} · Мышь или A/D — медленный поворот`}
               </span>
             </div>
             {/* Whisper-thin bronze creak loudness line */}
@@ -225,30 +268,28 @@ export const SunBeamHud: React.FC<SunBeamHudProps> = ({
         )}
       </div>
 
-      {/* Bottom-Left: Minimal Candle, Rocks & Stance indicator */}
-      <div
-        className={`fixed left-5 flex items-center gap-2 text-[11px] text-[#d6cec0] hud-text-shadow ${
-          touchControlsActive ? 'top-[132px]' : 'bottom-5'
-        }`}
-      >
-        <span className={hud.candleOn ? 'text-[#f3c575] font-medium' : 'text-[#888f9a]'}>
-          {hud.candleOn
-            ? isKy
-              ? 'Шам күйүп турат [F]'
-              : 'Свеча [F]'
-            : isKy
-              ? 'Шам өчүк [F]'
-              : 'Темнота [F]'}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span className="text-[#e3d7c3] font-medium">
-          {isKy ? `Таш: ${hud.rocksLeft} [G]` : `Камни: ${hud.rocksLeft} [G]`}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span className="text-[#f3ead8] font-medium">
-          {hud.crouching ? (isKy ? 'Эңкейип' : 'Присев') : isKy ? 'Туруп' : 'Стоя'}
-        </span>
-      </div>
+      {/* Desktop Bottom-Left: Minimal Candle, Rocks & Stance indicator */}
+      {!touchControlsActive && (
+        <div className="fixed bottom-5 left-5 flex items-center gap-2 text-[11px] text-[#d6cec0] hud-text-shadow">
+          <span className={hud.candleOn ? 'text-[#f3c575] font-medium' : 'text-[#888f9a]'}>
+            {hud.candleOn
+              ? isKy
+                ? 'Шам күйүп турат [F]'
+                : 'Свеча [F]'
+              : isKy
+                ? 'Шам өчүк [F]'
+                : 'Темнота [F]'}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className="text-[#e3d7c3] font-medium">
+            {isKy ? `Таш: ${hud.rocksLeft} [G]` : `Камни: ${hud.rocksLeft} [G]`}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className="text-[#f3ead8] font-medium">
+            {hud.crouching ? (isKy ? 'Эңкейип' : 'Присев') : isKy ? 'Туруп' : 'Стоя'}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

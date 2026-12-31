@@ -631,13 +631,19 @@ export class SpiralAudioEngine {
   public dispose(): void {
     try {
       this.exitWind?.stop();
+      this.exitWind?.disconnect();
       this.upperDraft?.stop();
+      this.upperDraft?.disconnect();
       this.albastyWhisper?.stop();
+      this.albastyWhisper?.disconnect();
       this.albastyPanner?.disconnect();
-      void this.listener.context.close();
     } catch {
       // ignore
     }
+    this.exitWind = null;
+    this.upperDraft = null;
+    this.albastyWhisper = null;
+    this.albastyPanner = null;
     this.started = false;
   }
 }

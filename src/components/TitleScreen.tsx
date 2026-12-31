@@ -10,6 +10,7 @@ interface TitleScreenProps {
   language: Language;
   quality: GraphicsQuality;
   cleared: boolean;
+  touchControlsActive: boolean;
   onSelectStage: (stage: PlayableStage) => void;
   onStart: () => void;
   onStartStage: (stage: PlayableStage) => void;
@@ -22,6 +23,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   language,
   quality,
   cleared,
+  touchControlsActive,
   onSelectStage,
   onStart,
   onStartStage,
@@ -34,7 +36,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const isJailoo = stage === 'jailoo';
 
   return (
-    <div className="fixed inset-0 z-20 flex flex-col justify-between p-5 md:p-9 pointer-events-none select-none overflow-y-auto">
+    <div
+      className="fixed inset-0 z-20 flex flex-col justify-between p-4 sm:p-5 md:p-6 lg:p-9 [@media(max-height:500px)]:py-2.5 [@media(max-height:500px)]:px-4 pointer-events-none select-none overflow-y-auto"
+      style={{
+        paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+        paddingLeft: 'max(1rem, env(safe-area-inset-left))',
+        paddingRight: 'max(1rem, env(safe-area-inset-right))',
+      }}
+    >
       {/* Left gradient scrim keeping moonlit architecture readable behind the map */}
       <div
         className="pointer-events-none fixed inset-0"
@@ -45,10 +55,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       />
 
       {/* Top row: Tunduk emblem + RU/KY language switch */}
-      <div className="relative z-10 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 pointer-events-auto">
-          <TundukCrest className="w-10 h-10 shrink-0" />
-          <div className="text-sm text-[#e8dfcd] font-medium tracking-wide hud-text-shadow">
+      <div className="relative z-10 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pointer-events-auto">
+          <TundukCrest className="w-8 h-8 sm:w-10 sm:h-10 [@media(max-height:500px)]:w-7 [@media(max-height:500px)]:h-7 shrink-0" />
+          <div className="text-xs sm:text-sm text-[#e8dfcd] font-medium tracking-wide truncate hud-text-shadow">
             {isJailoo
               ? isKy
                 ? '4-баскыч · Түнкү жайлоо (Отту жеткир)'
@@ -87,9 +97,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       {/* Main Content: Stage Info on Left + Interactive Kyrgyzstan Map on Right */}
-      <div className="relative z-10 my-auto py-4 grid grid-cols-1 lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)] items-center gap-6 lg:gap-8 max-w-7xl w-full">
+      <div className="relative z-10 my-auto py-3 [@media(max-height:500px)]:py-1.5 grid grid-cols-1 md:grid-cols-[minmax(0,285px)_minmax(0,1fr)] lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)] items-center gap-4 md:gap-5 lg:gap-8 max-w-7xl w-full">
         <div className="pointer-events-auto">
-          <div className="text-xs text-[#d49b4a] font-medium tracking-wide mb-2 hud-text-shadow">
+          <div className="text-[11px] sm:text-xs text-[#d49b4a] font-medium tracking-wide mb-1.5 [@media(max-height:500px)]:mb-0.5 hud-text-shadow">
             {isJailoo
               ? isKy
                 ? 'Ысык-Көл облусу · бийик тоолуу жайлоо (2 900 м)'
@@ -108,7 +118,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
 
           <h1
-            className="font-display text-5xl md:text-6xl font-semibold text-[#f3ead8] leading-[1.03] tracking-tight hud-text-shadow"
+            className="font-display text-4xl sm:text-5xl md:text-[44px] lg:text-6xl [@media(max-height:500px)]:text-3xl font-semibold text-[#f3ead8] leading-[1.03] tracking-tight hud-text-shadow"
             style={{ textWrap: 'balance' }}
           >
             {isJailoo
@@ -126,7 +136,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     : 'Башня Бурана'}
           </h1>
 
-          <p className="mt-3 font-display italic text-xl md:text-2xl text-[#d49b4a] hud-text-shadow">
+          <p className="mt-2 [@media(max-height:500px)]:mt-1 font-display italic text-lg sm:text-xl md:text-lg lg:text-2xl [@media(max-height:500px)]:text-base text-[#d49b4a] hud-text-shadow">
             {isJailoo
               ? isKy
                 ? 'Түнкү туман · Колуңдагы акыркы чок'
@@ -144,7 +154,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     : 'Лучше играть в наушниках'}
           </p>
 
-          <p className="mt-3 text-sm md:text-[15px] text-[#d1c8b8] leading-relaxed max-w-md hud-text-shadow">
+          <p className="mt-2 [@media(max-height:500px)]:mt-1 text-xs sm:text-sm md:text-[12.5px] lg:text-[15px] [@media(max-height:500px)]:text-[11.5px] [@media(max-height:500px)]:leading-snug [@media(max-height:500px)]:line-clamp-4 text-[#d1c8b8] leading-relaxed max-w-md hud-text-shadow">
             {isJailoo
               ? isKy
                 ? 'Чоң эненин боз үйүндө очок өчтү. Түтүн изи жана алыскы иттин үргөнү боюнча чокту өчүрбөй жеткириңиз. Чокту үйлөө үчүн ылдый карап [E] кармап туруңуз.'
@@ -162,12 +172,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     : 'Спуститесь через 18 этажей под лунным светом из окон. Албарсты бродит вверх и вниз по лестнице — прячьтесь в щелях стены и задерживайте дыхание [Пробел].'}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-4 sm:mt-5 [@media(max-height:500px)]:mt-2.5 flex flex-wrap items-center gap-3">
             <button
               type="button"
               data-start="true"
               onClick={onStart}
-              className="kyrgyz-btn-primary px-8 py-3.5 text-sm font-semibold rounded-sm whitespace-nowrap shrink-0 cursor-pointer"
+              className="kyrgyz-btn-primary px-6 sm:px-8 py-3 [@media(max-height:500px)]:py-2 text-sm font-semibold rounded-sm whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isJailoo
                 ? isKy
@@ -192,7 +202,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
 
           {/* Graphics Quality */}
-          <div className="mt-5 flex items-center gap-3">
+          <div className="mt-4 [@media(max-height:500px)]:mt-2 flex items-center gap-2.5 sm:gap-3">
             <span className="text-xs text-[#b5ae9f] hud-text-shadow">
               {isKy ? 'Графика' : 'Графика'}
             </span>
@@ -223,7 +233,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
 
         {/* Interactive Kyrgyzstan Republic Map */}
-        <div className="w-full flex lg:justify-end">
+        <div className="w-full flex md:justify-end">
           <KyrgyzstanMapSelector
             stage={stage}
             language={language}
@@ -235,22 +245,26 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       {/* Bottom flat control hints */}
-      <div className="relative z-10 text-xs text-[#bfb7a8] hud-text-shadow leading-relaxed">
-        {isJailoo
+      <div className="relative z-10 text-[11px] sm:text-xs text-[#bfb7a8] hud-text-shadow leading-relaxed [@media(max-height:430px)]:hidden">
+        {touchControlsActive
           ? isKy
-            ? 'WASD басуу · Чычкан кароо · Shift чуркоо (чок тез өчөт) · C акырын · Ылдый + E чокту үйлөө · Esc тыным'
-            : 'WASD движение · Мышь обзор · Shift бег (уголь тускнеет быстрее) · C тихо · Вниз + E раздуть уголь · Esc пауза'
-          : isSun
+            ? 'Сол джойстик — басуу · Экранды сүрүү — кароо · Оң баскычтар — аракет, отуруу, чуркоо'
+            : 'Левый джойстик — ходьба · Свайп по экрану — обзор · Кнопки справа — действия'
+          : isJailoo
             ? isKy
-              ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · C эңкейүү · E күзгү · F шам · Esc тыным'
-              : 'WASD движение · Мышь обзор · Shift бег · C присед · E зеркало · F свеча · Esc пауза'
-            : isTash
+              ? 'WASD басуу · Чычкан кароо · Shift чуркоо (чок тез өчөт) · C акырын · Ылдый + E чокту үйлөө · Esc тыным'
+              : 'WASD движение · Мышь обзор · Shift бег (уголь тускнеет быстрее) · C тихо · Вниз + E раздуть уголь · Esc пауза'
+            : isSun
               ? isKy
-                ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · C / Ctrl эңкейүү · E аракет · F фонарь · Esc тыным'
-                : 'WASD движение · Мышь обзор · Shift бег · C / Ctrl присед · E действие · F фонарик · Esc пауза'
-              : isKy
-                ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · Ctrl отуруу · F фонарь · Пробел дем кармоо · Esc тыным'
-                : 'WASD движение · Мышь обзор · Shift бег · Ctrl присед · F фонарик · Пробел дыхание · Esc пауза'}
+                ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · C эңкейүү · E күзгү · F шам · Esc тыным'
+                : 'WASD движение · Мышь обзор · Shift бег · C присед · E зеркало · G камень · F свеча · Esc пауза'
+              : isTash
+                ? isKy
+                  ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · C / Ctrl эңкейүү · E аракет · F фонарь · Esc тыным'
+                  : 'WASD движение · Мышь обзор · Shift бег · C / Ctrl присед · E действие · F фонарик · Esc пауза'
+                : isKy
+                  ? 'WASD кыймыл · Чычкан кароо · Shift чуркоо · Ctrl отуруу · F фонарь · Пробел дем кармоо · Esc тыным'
+                  : 'WASD движение · Мышь обзор · Shift бег · Ctrl присед · F фонарик · Пробел дыхание · Esc пауза'}
       </div>
     </div>
   );
